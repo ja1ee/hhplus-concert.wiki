@@ -1,17 +1,17 @@
 ## 인덱스를 이용한 DB Query Optimization
 
 ### 📌 목차
-1. 테스트 환경  
-2. 인덱스 적용  
-2-1. 인기 콘서트 조회  
-2-2. 특정 날짜의 예약 가능한 콘서트 조회
+1. [테스트 환경](#1-테스트-환경)
+2. [인덱스 적용](#2-인덱스-적용)  
+2.1. 인기 콘서트 조회  
+2.2. 특정 날짜의 예약 가능한 콘서트 조회
 ---
 
 ### 1. 테스트 환경
 
 
 ### 2. 인덱스 적용
-#### 2-1. 인기 콘서트 조회
+#### 2.1. 인기 콘서트 조회
 ```sql
 SELECT concert_id, COUNT(*) AS reservation_count
 FROM reservation
@@ -68,7 +68,7 @@ CREATE INDEX idx_concert_date_expired_at_concert_id ON reservation(concert_date,
 또한 정렬을 위해 임시테이블을 생성하지 않고 Stream results가 사용되어 성능이 크게 향상되었다.  
 
 
-#### 2-2. 특정 날짜의 예약 가능한 콘서트 조회
+#### 2.2. 특정 날짜의 예약 가능한 콘서트 조회
 ```sql
 SELECT concert_id
 FROM concert_schedule
