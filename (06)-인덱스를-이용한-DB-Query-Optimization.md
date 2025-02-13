@@ -8,7 +8,26 @@
 ---
 
 ### 1. 테스트 환경
+- 서버: Spring Boot + JPA + MySQL
 
+- 테스트 환경:
+   1. 두 개의 독립된 DBMS 환경을 준비합니다
+    2. 한쪽에만 인덱스를 적용합니다 (Independent Variable)
+    3. 양쪽에 정확히 동일한 조건을 설정합니다:
+        - 동일한 데이터
+        - 동일한 쿼리
+        - 동일한 DBMS 설정
+        - 동일한 하드웨어 환경
+   4. 이렇게 함으로써 최대한 많은 요소들을 Control Variable로 통제할 수 있습니다.
+
+- 테스트 도구: MySQL CLI (쿼리 성능 확인)
+
+- 테스트 내용: Index 추가 전후 Explain, 실행시간 비교
+
+- 테스트 데이터 수:   
+   1. concert_schedule = 3,650,000  
+   2. reservation = 3,898,800
+<br>
 
 ### 2. 인덱스 적용
 #### 2.1. 인기 콘서트 조회
@@ -32,7 +51,7 @@ ORDER BY reservation_count DESC  -- 예약이 많은 순으로 정렬
 | -&gt; Limit: 10 row\(s\)  \(actual time=**2226..2226** rows=10 loops=1\)<br/>    -&gt; Sort: reservation\_count DESC, limit input to 10 row\(s\) per chunk  \(actual time=2226..2226 rows=10 loops=1\)<br/>        -&gt; Table scan on &lt;temporary&gt;  \(actual time=2224..2225 rows=7324 loops=1\)<br/>            -&gt; Aggregate using temporary table  \(actual time=2224..2224 rows=7324 loops=1\)<br/>                -&gt; Filter: \(\(reservation.concert\_date = DATE'2024-01-01'\) and \(reservation.expired\_at is null\)\)  \(cost=353824 rows=34938\) \(actual time=3.01..2161 rows=167215 loops=1\)<br/>                    -&gt; Table scan on reservation  \(cost=353824 rows=3.49e+6\) \(actual time=**3..1857** rows=3.9e+6 loops=1\)<br/> |
 
 where 조건을 만족하기 위해 테이블 풀스캔을 수행하고, 임시테이블을 생성해 정렬한 것을 확인할 수 있다.  
-특정 날짜 하루만 조회하면 되는 건데 풀스캔을 하는 것은 비효율적이므로 작업 범위를 좁히기 위해 인덱스를 사용한다.  
+특정 날짜 하루만 조회하면 되는데 풀스캔을 하는 것은 비효율적이므로 작업 범위를 좁히기 위해 인덱스를 사용한다.  
 
 
 
